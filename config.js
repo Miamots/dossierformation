@@ -5,12 +5,12 @@
 // 1. Collez ici la configuration de votre projet Firebase
 //    (Console Firebase › ⚙ Paramètres du projet › Vos applications › Config)
 export const firebaseConfig = {
-  apiKey: "COLLER_ICI",
-  authDomain: "COLLER_ICI",
-  projectId: "COLLER_ICI",
-  storageBucket: "COLLER_ICI",
-  messagingSenderId: "COLLER_ICI",
-  appId: "COLLER_ICI"
+  apiKey: "AIzaSyCFbdfj7wfXkO4Fv_FAsuW-qSFqjyb9ssw",
+  authDomain: "dossier-formation-8b838.firebaseapp.com",
+  projectId: "dossier-formation-8b838",
+  storageBucket: "dossier-formation-8b838.firebasestorage.app",
+  messagingSenderId: "499982422113",
+  appId: "1:499982422113:web:787abd67510b3c88591a20"
 };
 
 // 2. Les seules adresses qui peuvent ouvrir le tableau de bord.
