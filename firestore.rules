@@ -1,0 +1,53 @@
+rules_version = '2';
+// Règles de sécurité : à coller dans Console Firebase › Firestore › Règles, puis « Publier ».
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // Seules ces deux adresses voient et modifient les données.
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+             'valerieferron.ergo@gmail.com',
+             'v.clavel@hotmail.com'
+           ];
+    }
+
+    function txt(v, max) { return v is string && v.size() <= max; }
+
+    // Petite fiche publique de chaque milieu (nom et date), lue par le questionnaire.
+    match /publics/{id} {
+      allow get: if true;
+      allow list: if admin();
+      allow write: if admin();
+    }
+
+    // Réponses aux questionnaires : un CPE peut seulement en AJOUTER une,
+    // pour un milieu qui existe. Personne d'autre que vous ne peut les lire.
+    match /reponses/{id} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['milieuId','milieuNom','nom','nb','defis','moments','situation','retirer','questions','autre','diner','salle','creeLe','lu'])
+        && txt(request.resource.data.milieuId, 100)
+        && exists(/databases/$(db)/documents/publics/$(request.resource.data.milieuId))
+        && txt(request.resource.data.milieuNom, 200)
+        && txt(request.resource.data.nom, 200) && request.resource.data.nom.size() > 0
+        && txt(request.resource.data.nb, 10)
+        && request.resource.data.defis is list && request.resource.data.defis.size() <= 20
+        && request.resource.data.moments is list && request.resource.data.moments.size() <= 20
+        && txt(request.resource.data.situation, 5000)
+        && txt(request.resource.data.retirer, 5000)
+        && txt(request.resource.data.questions, 5000)
+        && txt(request.resource.data.autre, 5000)
+        && txt(request.resource.data.diner, 200)
+        && txt(request.resource.data.salle, 300)
+        && request.resource.data.creeLe == request.time
+        && request.resource.data.lu == false;
+      allow read, update, delete: if admin();
+    }
+
+    // Tout le reste (milieux, factures, soumissions, tâches, idées) : vous deux seulement.
+    match /{coll}/{id} {
+      allow read, write: if admin();
+    }
+  }
+}

@@ -1,0 +1,26 @@
+:root{--bg:#FFFDFB;--card:#fff;--ink:#3A3A46;--soft:#5C6470;--teal:#34505A;--teal2:#4E6F7A;--plum:#4F4363;--line:#DCE7E5;--mint:#CFE8E4;--mint2:#E8F3F1;--lilac:#E3D8EF;--lilac2:#F0EAF6;--blush:#F5D6E0;--blush2:#FAEAEF;--red:#9B2C3F;--ok:#2F6B4F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3,legend,.brand{font-family:Quicksand,"Nunito Sans",sans-serif;font-weight:700;color:var(--teal)}
+h2{font-size:26px;margin:0 0 14px}h3{font-size:19px;margin:0 0 10px}
+a{color:var(--teal2)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button,.btn{font:700 15px Quicksand,"Nunito Sans",sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:42px;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.alt,.btn.alt{background:var(--card);color:var(--teal);border:2px solid var(--teal)}
+button.ghost{background:transparent;color:var(--teal2);padding:6px 10px;min-height:36px}
+button.danger{background:transparent;color:var(--red);padding:6px 10px;min-height:36px}
+button.small{padding:6px 12px;min-height:34px;font-size:14px}
+input,select,textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.muted{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--mint2);color:var(--teal)}
+.pill.lilac{background:var(--lilac2);color:var(--plum)}.pill.rose{background:var(--blush2);color:#7A3A50}.pill.red{background:#F8DDE2;color:var(--red)}.pill.ok{background:#DDEFE4;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:700}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionnaire préparatoire</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--btn:#34505A;--btnink:#fff}
+body{font-size:17px}
+h1,h2,legend{font-family:Quicksand,"Nunito Sans",sans-serif;font-weight:700;color:var(--teal)}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;overflow:hidden;background:var(--mint);padding:36px 20px 44px}
+.hero .b{position:absolute;border-radius:50%}
+.b1{width:260px;height:260px;right:-70px;top:-90px;background:var(--lilac);opacity:.8}
+.b2{width:60px;height:60px;right:210px;top:40px;border:3px solid var(--blush)}
+.b3{width:180px;height:180px;left:-60px;bottom:-110px;background:var(--blush);opacity:.7}
+.hin{position:relative;max-width:760px;margin:0 auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hin img{width:130px;height:130px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
+.hin div{flex:1 1 300px}
+.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:0 0 8px}
+.hero p{margin:0;font-size:18px}
+.tag{display:inline-block;background:var(--card);color:var(--plum);font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:12px;font-size:15px}
+</style>
+<header class="hero">
+  <span class="b b1" aria-hidden="true"></span><span class="b b2" aria-hidden="true"></span><span class="b b3" aria-hidden="true"></span>
+  <div class="hin">
+    <img src="logo.png" alt="Logo Valérie Ferron, ergothérapeute">
+    <div>
+      <span class="tag" id="tag">Formation en ergothérapie</span>
+      <h1>Préparons ensemble votre formation</h1>
+      <p>Quelques minutes suffisent. Vos réponses nous aident à adapter la journée « Soutenir le développement de l'autorégulation en tenant compte des particularités sensorielles » à la réalité de vos équipes.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+.note{background:var(--lilac);border-radius:16px;padding:14px 18px;margin:0 0 22px}
+.note b{color:var(--plum)}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:18px 20px 20px;margin:0 0 16px}
+legend{font-size:20px;padding:0 6px}
+label.q{display:block;font-weight:700;margin:14px 0 6px}
+label.q:first-of-type{margin-top:4px}
+.help{display:block;font-weight:400;color:var(--soft);font-size:15px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px}
+textarea{min-height:96px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.opts label:has(input:checked){border-color:var(--teal);background:var(--mint)}
+.opts input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.other{margin-top:8px}
+.send{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+button,.btn{font:700 17px Quicksand,"Nunito Sans",sans-serif;border:0;border-radius:999px;padding:13px 24px;min-height:48px;cursor:pointer;background:var(--btn);color:var(--btnink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt,button.alt{background:var(--card);color:var(--teal);border:2px solid var(--teal)}
+.err{color:#9B2C3F;font-weight:700}
+</style>
+<main>
+  <p class="note"><b>Pour protéger la vie privée des familles,</b> merci de ne nommer ni identifier aucun enfant. Vos réponses demeurent confidentielles. <span id="limite"></span></p>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>Votre équipe</legend>
+      <label class="q" for="nom">Votre nom et votre rôle <span class="help">Par exemple : Julie Tremblay, directrice adjointe</span></label>
+      <input type="text" id="nom" autocomplete="name">
+      <label class="q" for="nb">Combien d'éducatrices participeront à la formation ?</label>
+      <input type="number" id="nb" min="1" inputmode="numeric" style="max-width:160px">
+    </fieldset>
+
+    <fieldset>
+      <legend>Ce que vous observez</legend>
+      <span class="q" style="display:block;font-weight:700;margin:4px 0 8px">Quels défis observez-vous en ce moment dans les groupes ? <span class="help">Cochez tout ce qui s'applique.</span></span>
+      <div class="opts" id="defis"></div>
+      <input type="text" id="defisAutre" class="other" aria-label="Autre défi" placeholder="Autre : …">
+
+      <span class="q" style="display:block;font-weight:700;margin:18px 0 8px">À quels moments de la journée ces défis sont-ils les plus présents ? <span class="help">Cochez tout ce qui s'applique.</span></span>
+      <div class="opts" id="moments"></div>
+      <input type="text" id="momentsAutre" class="other" aria-label="Autre moment" placeholder="Autre : …">
+
+      <label class="q" for="situation">Décrivez une situation fréquente qui vous questionne <span class="help">Sans nommer d'enfant. Nous pourrons nous en inspirer pour les mises en situation.</span></label>
+      <textarea id="situation"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Vos attentes</legend>
+      <label class="q" for="retirer">Qu'aimeriez-vous retirer de cette formation ?</label>
+      <textarea id="retirer"></textarea>
+      <label class="q" for="questions">Avez-vous des questions pour nous ?</label>
+      <textarea id="questions"></textarea>
+      <label class="q" for="autre">Y a-t-il autre chose que nous devrions savoir sur votre milieu ?</label>
+      <textarea id="autre"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>La journée</legend>
+      <span class="q" style="display:block;font-weight:700;margin:4px 0 8px">Pour le dîner (11 h 45 à 12 h 30) :</span>
+      <div class="opts" id="diner"></div>
+      <label class="q" for="salle">Adresse de la salle, si elle est confirmée</label>
+      <input type="text" id="salle" placeholder="Roxton Pond">
+    </fieldset>
+
+    <div class="send">
+      <button type="submit">Envoyer mes réponses</button>
+      <span id="msg" class="err" role="alert"></span>
+    </div>
+  </form>
+</main>
+
+<style>
+.done{display:none;max-width:760px;margin:0 auto 60px;padding:0 16px}
+.done .box{background:var(--mint);border-radius:22px;padding:28px 24px;text-align:center}
+.done h2{margin:0 0 8px;font-size:30px}
+.lost{max-width:620px;margin:40px auto;padding:0 16px;text-align:center}
+</style>
+<section class="done" id="done" aria-live="polite">
+  <div class="box">
+    <h2>Merci !</h2>
+    <p>Vos réponses nous sont bien parvenues. Elles nous aideront à préparer une formation adaptée à votre milieu.</p>
+    <p><b>Au plaisir de vous rencontrer !</b><br>Valérie Ferron et Virginie Clavel, ergothérapeutes</p>
+  </div>
+</section>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, EMAILJS } from "./config.js";
+
+const DEFIS=["Des enfants qui poussent ou frappent","Des enfants qui crient","Des pleurs ou des crises fréquentes","Des refus de participer aux activités","Des enfants peu disponibles pour les apprentissages","Des enfants qui bougent beaucoup","Des enfants qui semblent fatigués ou peu réactifs"];
+const MOMENTS=["L'arrivée","Les jeux libres","Les activités dirigées","Les transitions et le rangement","L'habillage","Les repas","La sieste","Les sorties à l'extérieur","La fin de journée"];
+const DINER=["Chaque participante apporte son lunch","Le repas est fourni par le milieu"];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(id,list,type)=>{$(id).innerHTML=list.map((t,i)=>`<label><input type="${type}" name="${id}" id="${id}${i}" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")};
+opts("defis",DEFIS,"checkbox");opts("moments",MOMENTS,"checkbox");opts("diner",DINER,"radio");
+const picked=(id,other)=>{const l=[...document.querySelectorAll(`input[name=${id}]:checked`)].map(e=>e.value);const o=other&&$(other).value.trim();if(o)l.push("Autre : "+o);return l};
+const v=id=>$(id).value.trim();
+
+const db=getFirestore(initializeApp(firebaseConfig));
+const mid=new URLSearchParams(location.search).get("m");
+let milieu=null;
+
+function lost(msg){document.querySelector("main").innerHTML=`<div class="lost card"><h2>Lien incomplet</h2><p>${msg}</p><p>Écrivez-nous : <b>valerieferron.ergo@gmail.com</b></p></div>`}
+if(!mid){lost("Ce lien ne correspond à aucun milieu.")}
+else{
+  try{
+    const snap=await getDoc(doc(db,"publics",mid));
+    if(!snap.exists()){lost("Ce lien ne correspond à aucun milieu.")}
+    else{
+      milieu=snap.data();
+      document.title="Questionnaire préparatoire – "+milieu.nom;
+      $("tag").textContent=milieu.nom+(milieu.dateTexte?" · "+milieu.dateTexte:"");
+      if(milieu.limiteTexte)$("limite").innerHTML="Merci de répondre d'ici le <b>"+esc(milieu.limiteTexte)+"</b>.";
+    }
+  }catch(e){lost("Le questionnaire n'a pas pu s'ouvrir. Réessayez dans un moment.")}
+}
+
+$("f")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!milieu)return;
+  if(!v("nom")||!v("nb")){$("msg").textContent="Merci d'inscrire votre nom et le nombre d'éducatrices.";(v("nom")?$("nb"):$("nom")).focus();return}
+  const btn=e.submitter||document.querySelector("#f button[type=submit]");btn.disabled=true;btn.textContent="Envoi…";$("msg").textContent="";
+  const r={milieuId:mid,milieuNom:milieu.nom,nom:v("nom").slice(0,200),nb:v("nb").slice(0,10),defis:picked("defis","defisAutre"),moments:picked("moments","momentsAutre"),
+    situation:v("situation").slice(0,5000),retirer:v("retirer").slice(0,5000),questions:v("questions").slice(0,5000),autre:v("autre").slice(0,5000),
+    diner:(picked("diner")[0]||"").slice(0,200),salle:v("salle").slice(0,300),creeLe:serverTimestamp(),lu:false};
+  try{
+    await addDoc(collection(db,"reponses"),r);
+  }catch(err){btn.disabled=false;btn.textContent="Envoyer mes réponses";$("msg").textContent="L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez.";return}
+  if(EMAILJS.publicKey&&EMAILJS.serviceId&&EMAILJS.templateId){
+    try{
+      const resume=`Nom et rôle : ${r.nom}\nÉducatrices : ${r.nb}\n\nDéfis : ${r.defis.join(", ")||"—"}\nMoments : ${r.moments.join(", ")||"—"}\n\nSituation : ${r.situation||"—"}\n\nCe qu'elles aimeraient retirer : ${r.retirer||"—"}\n\nQuestions : ${r.questions||"—"}\n\nAutre : ${r.autre||"—"}\n\nDîner : ${r.diner||"—"}\nSalle : ${r.salle||"—"}`;
+      await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS.serviceId,template_id:EMAILJS.templateId,user_id:EMAILJS.publicKey,template_params:{milieu:r.milieuNom,nom:r.nom,resume}})});
+    }catch(err){/* la réponse est déjà enregistrée : le courriel est un bonus */}
+  }
+  $("f").style.display="none";document.querySelector(".note").style.display="none";$("done").style.display="block";$("done").scrollIntoView();
+});
+</script>
+</body>
+</html>
