@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Questionnaire préparatoire</title>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 :root{--btn:#34505A;--btnink:#fff}
-body{font-size:17px}
-h1,h2,legend{font-family:Quicksand,"Nunito Sans",sans-serif;font-weight:700;color:var(--teal)}
+body{font-size:16px}
+h1,h2,legend{font-family:"Inter",system-ui,sans-serif;font-weight:700;color:var(--teal)}
 </style>
 </head>
 <body>
@@ -22,8 +22,8 @@ h1,h2,legend{font-family:Quicksand,"Nunito Sans",sans-serif;font-weight:700;colo
 .hin{position:relative;max-width:760px;margin:0 auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .hin img{width:130px;height:130px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
 .hin div{flex:1 1 300px}
-.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:0 0 8px}
-.hero p{margin:0;font-size:18px}
+.hero h1{font-size:clamp(26px,5vw,36px);line-height:1.08;margin:0 0 8px}
+.hero p{margin:0;font-size:16px}
 .tag{display:inline-block;background:var(--card);color:var(--plum);font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:12px;font-size:15px}
 </style>
 <header class="hero">
@@ -43,7 +43,7 @@ main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
 .note{background:var(--lilac);border-radius:16px;padding:14px 18px;margin:0 0 22px}
 .note b{color:var(--plum)}
 fieldset{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:18px 20px 20px;margin:0 0 16px}
-legend{font-size:20px;padding:0 6px}
+legend{font-size:17px;padding:0 6px}
 label.q{display:block;font-weight:700;margin:14px 0 6px}
 label.q:first-of-type{margin-top:4px}
 .help{display:block;font-weight:400;color:var(--soft);font-size:15px}
@@ -55,7 +55,7 @@ textarea{min-height:96px;resize:vertical}
 .opts input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal);flex:none}
 .other{margin-top:8px}
 .send{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
-button,.btn{font:700 17px Quicksand,"Nunito Sans",sans-serif;border:0;border-radius:999px;padding:13px 24px;min-height:48px;cursor:pointer;background:var(--btn);color:var(--btnink);text-decoration:none;display:inline-flex;align-items:center}
+button,.btn{font:600 15px "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:13px 24px;min-height:48px;cursor:pointer;background:var(--btn);color:var(--btnink);text-decoration:none;display:inline-flex;align-items:center}
 .btn.alt,button.alt{background:var(--card);color:var(--teal);border:2px solid var(--teal)}
 .err{color:#9B2C3F;font-weight:700}
 </style>
@@ -113,7 +113,7 @@ button,.btn{font:700 17px Quicksand,"Nunito Sans",sans-serif;border:0;border-rad
 <style>
 .done{display:none;max-width:760px;margin:0 auto 60px;padding:0 16px}
 .done .box{background:var(--mint);border-radius:22px;padding:28px 24px;text-align:center}
-.done h2{margin:0 0 8px;font-size:30px}
+.done h2{margin:0 0 8px;font-size:26px}
 .lost{max-width:620px;margin:40px auto;padding:0 16px;text-align:center}
 </style>
 <section class="done" id="done" aria-live="polite">
@@ -139,7 +139,7 @@ const picked=(id,other)=>{const l=[...document.querySelectorAll(`input[name=${id
 const v=id=>$(id).value.trim();
 
 const db=getFirestore(initializeApp(firebaseConfig));
-const mid=new URLSearchParams(location.search).get("m");
+const P=new URLSearchParams(location.search),mid=P.get("m"),essai=P.get("essai")==="1";
 let milieu=null;
 
 function lost(msg){document.querySelector("main").innerHTML=`<div class="lost card"><h2>Lien incomplet</h2><p>${msg}</p><p>Écrivez-nous : <b>valerieferron.ergo@gmail.com</b></p></div>`}
@@ -151,6 +151,7 @@ else{
     else{
       milieu=snap.data();
       document.title="Questionnaire préparatoire – "+milieu.nom;
+      if(essai){const b=document.createElement("div");b.textContent="Mode essai : cette réponse sera marquée « essai » dans votre tableau de bord.";b.style.cssText="background:#FFF6DE;color:#5A4A12;text-align:center;padding:8px;font-weight:600;font-size:14px";document.body.prepend(b)}
       $("tag").textContent=milieu.nom+(milieu.dateTexte?" · "+milieu.dateTexte:"");
       if(milieu.limiteTexte)$("limite").innerHTML="Merci de répondre d'ici le <b>"+esc(milieu.limiteTexte)+"</b>.";
     }
@@ -164,7 +165,7 @@ $("f")?.addEventListener("submit",async e=>{
   const btn=e.submitter||document.querySelector("#f button[type=submit]");btn.disabled=true;btn.textContent="Envoi…";$("msg").textContent="";
   const r={milieuId:mid,milieuNom:milieu.nom,nom:v("nom").slice(0,200),nb:v("nb").slice(0,10),defis:picked("defis","defisAutre"),moments:picked("moments","momentsAutre"),
     situation:v("situation").slice(0,5000),retirer:v("retirer").slice(0,5000),questions:v("questions").slice(0,5000),autre:v("autre").slice(0,5000),
-    diner:(picked("diner")[0]||"").slice(0,200),salle:v("salle").slice(0,300),creeLe:serverTimestamp(),lu:false};
+    diner:(picked("diner")[0]||"").slice(0,200),salle:v("salle").slice(0,300),creeLe:serverTimestamp(),lu:false,essai};
   try{
     await addDoc(collection(db,"reponses"),r);
   }catch(err){btn.disabled=false;btn.textContent="Envoyer mes réponses";$("msg").textContent="L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez.";return}

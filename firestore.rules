@@ -26,7 +26,7 @@ service cloud.firestore {
     // pour un milieu qui existe. Personne d'autre que vous ne peut les lire.
     match /reponses/{id} {
       allow create: if
-        request.resource.data.keys().hasOnly(['milieuId','milieuNom','nom','nb','defis','moments','situation','retirer','questions','autre','diner','salle','creeLe','lu'])
+        request.resource.data.keys().hasOnly(['milieuId','milieuNom','nom','nb','defis','moments','situation','retirer','questions','autre','diner','salle','creeLe','lu','essai'])
         && txt(request.resource.data.milieuId, 100)
         && exists(/databases/$(db)/documents/publics/$(request.resource.data.milieuId))
         && txt(request.resource.data.milieuNom, 200)
@@ -41,7 +41,8 @@ service cloud.firestore {
         && txt(request.resource.data.diner, 200)
         && txt(request.resource.data.salle, 300)
         && request.resource.data.creeLe == request.time
-        && request.resource.data.lu == false;
+        && request.resource.data.lu == false
+        && request.resource.data.essai is bool;
       allow read, update, delete: if admin();
     }
 

@@ -46,14 +46,14 @@ function stepState(m, e) {
 }
 function isDone(m, k) {
   if (m.etapes?.[k]?.fait) return true;
-  if (k === "questionnaireRecu") return D.reponses.some(r => r.milieuId === m.id);
+  if (k === "questionnaireRecu") return D.reponses.some(r => r.milieuId === m.id && !r.essai);
   return false;
 }
 const progress = m => Math.round(100 * ETAPES.filter(e => isDone(m, e.k)).length / ETAPES.length);
 const partV = f => (num(f.vHeuresFormation) + num(f.vHeuresPrep)) * TARIFS.heure + num(f.vHeuresDepl) * TARIFS.deplacementHeure + num(f.vKm) * TARIFS.km;
 
 /* ---------- Données en direct ---------- */
-const COLLS = ["milieux", "reponses", "factures", "soumissions", "taches", "idees", "courriels"];
+const COLLS = ["milieux", "reponses", "factures", "soumissions", "taches", "idees", "courriels", "documents"];
 const D = Object.fromEntries(COLLS.map(c => [c, []]));
 let unsub = [], loaded = new Set();
 function listen() {
@@ -97,22 +97,22 @@ if (isSignInWithEmailLink(auth, location.href)) {
 onAuthStateChanged(auth, u => {
   if (!u) { unsub.forEach(f => f()); unsub = []; loginView(); return; }
   if (!ADMINS.includes((u.email || "").toLowerCase())) { signOut(auth); loginView("L'adresse " + u.email + " n'a pas accès."); return; }
-  $("#who").innerHTML = `${esc(u.email)} · <button class="ghost small" id="out">Déconnexion</button>`;
+  $("#who").innerHTML = `${esc(u.email)}<br><button class="ghost small" id="out" style="padding-left:0">Déconnexion</button>`;
   $("#out").onclick = () => signOut(auth);
   $("#nav").hidden = false; listen(); render();
 });
 
 /* ---------- Navigation ---------- */
-const TABS = [["accueil", "Accueil"], ["milieux", "Milieux"], ["reponses", "Réponses"], ["facturation", "Facturation"], ["taches", "À faire"], ["idees", "Idées pour la suite"]];
+const TABS = [["accueil", "Accueil"], ["milieux", "Milieux"], ["reponses", "Réponses"], ["documents", "Documents"], ["facturation", "Facturation"], ["taches", "À faire"], ["idees", "Idées pour la suite"]];
 window.addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
 function render() {
   if (!auth.currentUser || !ADMINS.includes((auth.currentUser.email || "").toLowerCase())) return;
   if (loaded.size < COLLS.length) { $("#main").innerHTML = `<p class="muted">Chargement des données…</p>`; return; }
   const h = location.hash.slice(1) || "accueil";
   const tab = h.startsWith("milieu-") ? "milieux" : h;
-  const nNew = D.reponses.filter(r => !r.lu).length, nTodo = D.taches.filter(t => !t.fait).length;
+  const nNew = D.reponses.filter(r => !r.lu && !r.essai).length, nTodo = D.taches.filter(t => !t.fait).length;
   $("#nav").innerHTML = TABS.map(([k, t]) => `<a href="#${k}" class="${tab === k ? "on" : ""}">${t}${k === "reponses" && nNew ? `<span class="n">${nNew}</span>` : ""}${k === "taches" && nTodo ? `<span class="n">${nTodo}</span>` : ""}</a>`).join("");
-  const V = { accueil: vAccueil, milieux: vMilieux, reponses: vReponses, facturation: vFacturation, taches: vTaches, idees: vIdees };
+  const V = { documents: vDocuments, accueil: vAccueil, milieux: vMilieux, reponses: vReponses, facturation: vFacturation, taches: vTaches, idees: vIdees };
   $("#main").innerHTML = h.startsWith("milieu-") ? vMilieu(h.slice(7)) : (V[tab] || vAccueil)();
 }
 
@@ -148,7 +148,7 @@ function vAccueil() {
   D.milieux.filter(actif).forEach(m => ETAPES.forEach(e => { const s = stepState(m, e); if (s.cls === "late" || s.cls === "soon") alerts.push({ m, e, s }); }));
   alerts.sort((a, b) => a.s.due.localeCompare(b.s.due));
   const todo = D.taches.filter(x => !x.fait).sort((a, b) => (a.echeance || "9").localeCompare(b.echeance || "9")).slice(0, 6);
-  const news = D.reponses.filter(r => !r.lu);
+  const news = D.reponses.filter(r => !r.lu && !r.essai);
   let h = "";
   if (!D.milieux.length) h += `<div class="card" style="background:var(--lilac2)"><h3>Bienvenue !</h3><p>Votre tableau de bord est vide. Voulez-vous y mettre les milieux, factures et soumissions que vous avez déjà (CPE Doux réveil, La maison des amis, Rayons de soleil) ?</p><button id="seed">Importer nos données de départ</button></div>`;
   h += `<section><h2>Prochaines formations</h2><div class="grid">${upcoming.map(m => `<a class="card" href="#milieu-${esc(m.id)}" style="text-decoration:none;color:inherit"><h3>${esc(m.nom)}</h3><div>${esc(fmtD(m.date, true))}</div><div class="muted small">${esc(m.lieu || "")}${m.horaire ? " · " + esc(m.horaire) : ""}</div><div class="bar"><i style="width:${progress(m)}%"></i></div><div class="small muted" style="margin-top:4px">Dans ${days(t, m.date)} jours · ${progress(m)} % du suivi</div></a>`).join("") || `<p class="empty">Aucune formation réservée à venir.</p>`}</div></section>`;
@@ -195,6 +195,7 @@ function vMilieu(id) {
   const reps = D.reponses.filter(r => r.milieuId === id);
   const fact = D.factures.filter(f => f.milieu === m.nom);
   const tasks = D.taches.filter(t => t.milieuId === id);
+  const docs = D.documents.filter(d => d.milieuId === id);
   const mails = D.courriels.filter(c => c.milieuId === id).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.creeLe?.seconds || 0) - (a.creeLe?.seconds || 0));
   setTimeout(() => {
     $("#editM").onclick = () => milieuForm(m);
@@ -202,6 +203,8 @@ function vMilieu(id) {
     $("#copyL").onclick = async () => { await syncPublic(id, m); try { await navigator.clipboard.writeText(qLink(id)); toast("Lien copié !"); } catch (e) { prompt("Copiez ce lien :", qLink(id)); } };
     $("#addT").onclick = () => taskForm(null, id);
     $("#writeM").onclick = () => mailForm(m);
+    $("#addD").onclick = () => docForm(null, id);
+    bindDocs();
     $("#pasteM").onclick = () => pasteForm(m);
     document.querySelectorAll("[data-mdel]").forEach(b => b.onclick = () => del("courriels", b.dataset.mdel, "ce courriel du journal"));
     bindCommon();
@@ -211,8 +214,8 @@ function vMilieu(id) {
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(m.nom)} <span class="pill">${esc(m.statut || "")}</span></h2><div class="row"><button class="alt" id="editM">Modifier</button><button class="danger" id="delM">Supprimer</button></div></div>
   <div class="grid">
     <section class="card"><h3>Informations</h3><table>${info.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join("")}</table>${m.notes ? `<p style="white-space:pre-wrap">${esc(m.notes)}</p>` : ""}</section>
-    <section class="card"><h3>Questionnaire préparatoire</h3><p class="small">Lien à envoyer au milieu. Les réponses arrivent ici${reps.length ? "" : " dès qu'il est rempli"}.</p><p class="small" style="word-break:break-all;background:var(--mint2);padding:8px 10px;border-radius:10px">${esc(qLink(id))}</p><div class="row"><button id="copyL">Copier le lien</button><a class="btn alt" href="${esc(qLink(id))}" target="_blank" rel="noopener">Voir</a></div>
-      ${reps.map(r => `<div class="task"><span class="t">Réponse de <b>${esc(r.nom)}</b>${r.lu ? "" : ' <span class="pill rose">nouvelle</span>'}</span><button class="small" data-rep="${esc(r.id)}">Lire</button></div>`).join("")}</section>
+    <section class="card"><h3>Questionnaire préparatoire</h3><p class="small">Lien à envoyer au milieu. Les réponses arrivent ici${reps.length ? "" : " dès qu'il est rempli"}.</p><p class="small" style="word-break:break-all;background:var(--mint2);padding:8px 10px;border-radius:10px">${esc(qLink(id))}</p><div class="row"><button id="copyL">Copier le lien</button><a class="btn alt" href="${esc(qLink(id))}&essai=1" target="_blank" rel="noopener" title="Ouvre le questionnaire en mode essai : votre réponse sera marquée « essai »">Faire un essai</a></div>
+      ${reps.map(r => `<div class="task"><span class="t">Réponse de <b>${esc(r.nom)}</b>${r.essai ? ' <span class="pill lilac">essai</span>' : r.lu ? "" : ' <span class="pill rose">nouvelle</span>'}</span><button class="small" data-rep="${esc(r.id)}">Lire</button></div>`).join("")}</section>
   </div>
   <section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Courriels</h3><div class="row"><button class="small" id="writeM">Écrire un courriel</button><button class="small alt" id="pasteM">Coller une réponse reçue</button></div></div>
   <p class="small muted" style="margin:6px 0 10px">Tout ce qui est écrit ou collé ici est visible par vous deux.</p>
@@ -220,6 +223,7 @@ function vMilieu(id) {
   <section class="card"><h3>Suivi</h3><div class="steps">${ETAPES.map(e => { const s = stepState(m, e); const auto = e.k === "questionnaireRecu" && reps.length; return `<label class="step ${s.cls}"><input type="checkbox" data-step="${esc(id)}|${e.k}" ${s.done ? "checked" : ""} ${auto ? "disabled" : ""}><span class="t">${esc(e.t)}</span><span class="d">${s.done && m.etapes?.[e.k]?.date ? "fait le " + esc(fmtD(m.etapes[e.k].date)) : s.due ? (s.cls === "late" ? "en retard · " : "") + "d'ici le " + esc(fmtD(s.due)) : ""}</span></label>`; }).join("")}</div></section>
   <div class="grid">
     <section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tâches</h3><button class="small alt" id="addT">+ Tâche</button></div>${tasks.map(taskRow).join("") || `<p class="empty">Aucune tâche pour ce milieu.</p>`}</section>
+    <section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Documents du milieu</h3><button class="small alt" id="addD">+ Document</button></div>${docs.map(docRow).join("") || `<p class="empty">Aucun document. Ajoutez l'aide-mémoire, l'entente signée, la soumission…</p>`}</section>
     <section class="card"><h3>Factures</h3>${fact.map(f => `<div class="task"><span class="t">${esc(f.numero)} · ${money(f.montant)}</span><span class="pill ${f.statut === "Payée" ? "ok" : ""}">${esc(f.statut)}</span></div>`).join("") || `<p class="empty">Aucune facture.</p>`}<p><a href="#facturation">Facturation</a></p></section>
   </div>`;
 }
@@ -229,13 +233,13 @@ const prenom = m => (m.contact || "").trim().split(/[\s(]/)[0] || "";
 const sign = () => "Au plaisir,\nValérie et Virginie\nValérie Ferron et Virginie Clavel, ergothérapeutes";
 const MODELES = {
   libre: { t: "Message libre", sujet: m => m.nom + " – formation", corps: m => `Bonjour ${prenom(m)},\n\n\n\n${sign()}` },
-  horaire: { t: "Horaire et logistique", etape: "aideMemoire", sujet: m => "Formation du " + fmtD(m.date, true) + " – horaire", corps: m => `Bonjour ${prenom(m)},\n\nVoici l'horaire de la formation du ${fmtD(m.date, true)} :\n${m.horaire || "[horaire]"}\n\nVous trouverez en pièce jointe notre aide-mémoire logistique, qui rassemble ce dont nous aurons besoin sur place.\n\n${sign()}` },
+  horaire: { t: "Horaire et logistique", etape: "aideMemoire", sujet: m => "Formation du " + fmtD(m.date, true) + " – horaire", corps: m => `Bonjour ${prenom(m)},\n\nVoici l'horaire de la formation du ${fmtD(m.date, true)} :\n${m.horaire || "[horaire]"}\n\nVous trouverez ci-joint notre aide-mémoire logistique, qui rassemble ce dont nous aurons besoin sur place.\n\n${sign()}` },
   questionnaire: { t: "Questionnaire préparatoire", etape: "questionnaire", sujet: m => "Questionnaire préparatoire – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nPour nous aider à adapter la formation à la réalité de vos équipes, pourriez-vous remplir ce court questionnaire${m.date ? " d'ici le " + fmtD(addDays(m.date, -21)) : ""} ?\n${qLink(m.id)}\n\nCela prend quelques minutes. Merci de ne nommer ni identifier aucun enfant.\n\n${sign()}` },
-  entente: { t: "Entente de service", etape: "entente", sujet: m => "Entente de service – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nMerci de nous faire confiance ! Vous trouverez en pièce jointe l'entente de service pour la formation du ${fmtD(m.date, true)}. Pourriez-vous nous la retourner signée ?\n\n${sign()}` },
-  documents: { t: "Documents à imprimer (48 h avant)", etape: "documents", sujet: m => "Documents à imprimer – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nLa formation approche ! Vous trouverez en pièce jointe les documents à imprimer, à raison d'une copie par participante.\n\nNous arriverons environ 30 minutes avant le début pour nous installer.\n\n${sign()}` },
-  attestations: { t: "Attestations", etape: "attestations", sujet: m => "Attestations de participation – " + m.nom, corps: m => `Bonjour ${prenom(m)},\n\nMerci encore pour votre accueil ! Vous trouverez en pièce jointe les attestations de participation de vos éducatrices.\n\n${sign()}` },
-  facture: { t: "Facture", etape: "facture", sujet: m => "Facture – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nVous trouverez en pièce jointe la facture pour la formation du ${fmtD(m.date, true)}. Elle est payable en 30 jours, par chèque ou virement Interac à l'ordre de Valérie Ferron.\n\nMerci de votre confiance !\n\n${sign()}` },
-  enrichissement: { t: "Proposition d'enrichissement", etape: "enrichissement", sujet: m => "Pour la suite : rencontre d'enrichissement", corps: m => `Bonjour ${prenom(m)},\n\nPour aider vos équipes à réinvestir la formation, nous offrons une rencontre d'enrichissement en virtuel. Vous trouverez les options en pièce jointe.\n\n${sign()}` }
+  entente: { t: "Entente de service", etape: "entente", sujet: m => "Entente de service – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nMerci de nous faire confiance ! Vous trouverez ci-joint l'entente de service pour la formation du ${fmtD(m.date, true)}. Pourriez-vous nous la retourner signée ?\n\n${sign()}` },
+  documents: { t: "Documents à imprimer (48 h avant)", etape: "documents", sujet: m => "Documents à imprimer – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nLa formation approche ! Vous trouverez ci-joint les documents à imprimer, à raison d'une copie par participante.\n\nNous arriverons environ 30 minutes avant le début pour nous installer.\n\n${sign()}` },
+  attestations: { t: "Attestations", etape: "attestations", sujet: m => "Attestations de participation – " + m.nom, corps: m => `Bonjour ${prenom(m)},\n\nMerci encore pour votre accueil ! Vous trouverez ci-joint les attestations de participation de vos éducatrices.\n\n${sign()}` },
+  facture: { t: "Facture", etape: "facture", sujet: m => "Facture – formation du " + fmtD(m.date, true), corps: m => `Bonjour ${prenom(m)},\n\nVous trouverez ci-joint la facture pour la formation du ${fmtD(m.date, true)}. Elle est payable en 30 jours, par chèque ou virement Interac à l'ordre de Valérie Ferron.\n\nMerci de votre confiance !\n\n${sign()}` },
+  enrichissement: { t: "Proposition d'enrichissement", etape: "enrichissement", sujet: m => "Pour la suite : rencontre d'enrichissement", corps: m => `Bonjour ${prenom(m)},\n\nPour aider vos équipes à réinvestir la formation, nous offrons une rencontre d'enrichissement en virtuel. Vous trouverez les options ci-jointes.\n\n${sign()}` }
 };
 const otherAdmin = () => ADMINS.find(a => a !== (auth.currentUser?.email || "").toLowerCase()) || "";
 function composeUrl(to, cc, su, body) {
@@ -252,8 +256,9 @@ function mailForm(m, k = "libre") {
   <div class="two"><label class="f">À<input id="mto" type="email" value="${esc(m.courriel || "")}"></label><label class="f">Cc<input id="mcc" value="${esc(otherAdmin())}"></label></div>
   <label class="f">Objet<input id="msu" value="${esc(M.sujet(m))}"></label>
   <label class="f">Message<textarea id="mbo" style="min-height:240px">${esc(M.corps(m))}</textarea></label>
+  ${pickDocs(m)}
   ${et && !isDone(m, et.k) ? `<label class="row small"><input type="checkbox" id="met" checked style="width:20px;height:20px"> Cocher l'étape « ${esc(et.t)} » comme faite</label>` : ""}
-  <p class="small muted" style="margin:0">Votre boîte courriel s'ouvre avec ce message prêt : ajoutez les pièces jointes s'il y a lieu, puis cliquez sur Envoyer. Le message est gardé ici dans le journal du milieu.</p>
+  <p class="small muted" style="margin:0">Votre boîte courriel s'ouvre avec ce message prêt, puis vous cliquez sur Envoyer. Gmail et Outlook ne permettent pas à une application d'ajouter une pièce jointe toute seule : les documents cochés sont ajoutés au message sous forme de liens. Pour une vraie pièce jointe, cliquez sur le nom du document pour le télécharger, puis glissez-le dans le courriel.</p>
   <div class="row" style="justify-content:flex-end"><button type="button" class="alt" id="cx">Annuler</button><button type="submit" id="ok">Ouvrir dans ma boîte courriel</button></div></form>`;
   dlg.querySelector("#mk").onchange = e => mailForm(m, e.target.value);
   dlg.querySelector("#cx").onclick = () => dlg.close();
@@ -261,9 +266,12 @@ function mailForm(m, k = "libre") {
     e.preventDefault();
     const v = i => dlg.querySelector(i).value.trim();
     if (!v("#mto")) { dlg.querySelector("#mto").focus(); return; }
-    const url = composeUrl(v("#mto"), v("#mcc"), v("#msu"), dlg.querySelector("#mbo").value);
+    const picked = [...dlg.querySelectorAll("[data-pick]:checked")].map(c => D.documents.find(d => d.id === c.dataset.pick)).filter(Boolean);
+    let body = dlg.querySelector("#mbo").value;
+    if (picked.length) { const list = (picked.length > 1 ? "Documents :\n" : "Document :\n") + picked.map(d => "- " + d.nom + " : " + absUrl(d.lien)).join("\n") + "\n\n"; body = body.includes("Au plaisir,") ? body.replace("Au plaisir,", list + "Au plaisir,") : body + "\n\n" + list; dlg.querySelector("#mbo").value = body; }
+    const url = composeUrl(v("#mto"), v("#mcc"), v("#msu"), body);
     window.open(url, "_blank", "noopener");
-    await save("courriels", null, { milieuId: m.id, sens: "envoyé", a: v("#mto"), cc: v("#mcc"), sujet: v("#msu"), corps: dlg.querySelector("#mbo").value, date: today(), par: me(), modele: k });
+    await save("courriels", null, { milieuId: m.id, sens: "envoyé", a: v("#mto"), cc: v("#mcc"), sujet: v("#msu"), corps: body, date: today(), par: me(), modele: k });
     if (dlg.querySelector("#met")?.checked) await save("milieux", m.id, { etapes: { ...(m.etapes || {}), [et.k]: { fait: true, date: today() } } });
     dlg.close(); toast("Gardé dans le journal du milieu");
   };
@@ -278,11 +286,55 @@ function pasteForm(m) {
   ], null, v => save("courriels", null, { ...v, milieuId: m.id, sens: "reçu", par: me() }));
 }
 
+/* ---------- Documents ---------- */
+const DCATS = ["À envoyer aux CPE", "Modèles", "Pour la formation", "Administration", "Autre"];
+const absUrl = u => /^https?:\/\//.test(u || "") ? u : new URL(u || "", location.href).href;
+const ext = u => ((u || "").split("?")[0].match(/\.(\w{2,4})$/)?.[1] || (/docs\.google|drive\.google/.test(u || "") ? "drive" : /claude\.ai/.test(u || "") ? "web" : "lien")).toUpperCase().slice(0, 5);
+function docRow(d) {
+  const m = d.milieuId && D.milieux.find(x => x.id === d.milieuId);
+  return `<div class="doc"><span class="ic">${esc(ext(d.lien))}</span><span class="t"><a href="${esc(absUrl(d.lien))}" target="_blank" rel="noopener">${esc(d.nom)}</a><br><span class="small muted">${esc(d.categorie || "")}${m ? " · " + esc(m.nom) : ""}${d.notes ? " · " + esc(d.notes) : ""}</span></span><button class="ghost" data-dcopy="${esc(d.id)}" title="Copier le lien">Copier</button><button class="ghost" data-dedit="${esc(d.id)}" title="Modifier">✎</button><button class="danger" data-ddel="${esc(d.id)}" aria-label="Supprimer">✕</button></div>`;
+}
+function bindDocs() {
+  document.querySelectorAll("[data-dcopy]").forEach(b => b.onclick = async () => { const d = D.documents.find(x => x.id === b.dataset.dcopy); try { await navigator.clipboard.writeText(absUrl(d.lien)); toast("Lien copié"); } catch (e) { prompt("Copiez ce lien :", absUrl(d.lien)); } });
+  document.querySelectorAll("[data-dedit]").forEach(b => b.onclick = () => docForm(D.documents.find(x => x.id === b.dataset.dedit)));
+  document.querySelectorAll("[data-ddel]").forEach(b => b.onclick = () => del("documents", b.dataset.ddel, "ce document de la liste (le fichier lui-même n'est pas effacé)"));
+}
+function docForm(d, milieuId) {
+  openForm(d ? "Modifier le document" : "Ajouter un document", [
+    { k: "nom", label: "Nom du document", wide: true },
+    { k: "lien", label: "Lien (Google Drive, Dropbox, site…)", wide: true },
+    { k: "categorie", label: "Catégorie", type: "select", options: DCATS },
+    { k: "milieuId", label: "Milieu (facultatif)", type: "select", options: [["", "— Tous les milieux"], ...D.milieux.map(m => [m.id, m.nom])] },
+    { k: "notes", label: "Note", wide: true }
+  ], d || { milieuId: milieuId || "", categorie: milieuId ? "À envoyer aux CPE" : "Modèles" }, v => save("documents", d?.id, v),
+  `<p class="small muted" style="margin:0">Astuce : dans Google Drive, clic droit sur le fichier › Partager › Copier le lien (choisissez « Tous les utilisateurs disposant du lien » si le CPE doit pouvoir l'ouvrir).</p>`);
+}
+function pickDocs(m) {
+  const L = D.documents.filter(d => d.milieuId === m.id || (!d.milieuId && d.categorie === "À envoyer aux CPE"));
+  if (!L.length) return "";
+  return `<div class="pick"><b class="small">Documents à inclure</b>${L.map(d => `<label><input type="checkbox" data-pick="${esc(d.id)}"> <a href="${esc(absUrl(d.lien))}" target="_blank" rel="noopener">${esc(d.nom)}</a></label>`).join("")}</div>`;
+}
+let dFilter = "Tous";
+function vDocuments() {
+  let L = [...D.documents];
+  if (dFilter !== "Tous") L = L.filter(d => (d.categorie || "Autre") === dFilter);
+  setTimeout(() => {
+    $("#newD").onclick = () => docForm();
+    $("#dcat").onchange = e => { dFilter = e.target.value; render(); };
+    const sd = $("#seedD"); if (sd) sd.onclick = async () => { sd.disabled = true; const b = writeBatch(db); SEED.documents.forEach(r => b.set(doc(collection(db, "documents")), { ...r, creeLe: serverTimestamp() })); try { await b.commit(); toast("Documents ajoutés"); } catch (e) { toast("L'ajout a échoué."); sd.disabled = false; } };
+    bindDocs();
+  });
+  const groups = DCATS.map(c => [c, L.filter(d => (d.categorie || "Autre") === c)]).filter(([, l]) => l.length);
+  return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Documents</h2><div class="row"><select id="dcat" style="width:auto">${["Tous", ...DCATS].map(c => `<option ${c === dFilter ? "selected" : ""}>${c}</option>`).join("")}</select><button id="newD">+ Ajouter un document</button></div></div>
+  ${D.documents.length ? "" : `<div class="card" style="background:var(--lilac2)"><p style="margin-top:0">Rassemblez ici tous vos documents : modèles, aide-mémoire, sondage d'appréciation, dossier Drive… Voulez-vous ajouter ceux que nous avons déjà préparés ?</p><button id="seedD">Ajouter nos documents de départ</button></div>`}
+  ${groups.map(([c, l]) => `<section class="card"><h3>${esc(c)}</h3>${l.map(docRow).join("")}</section>`).join("")}`;
+}
+
 /* ---------- Réponses ---------- */
 function vReponses() {
   const list = [...D.reponses].sort((a, b) => (b.creeLe?.seconds || 0) - (a.creeLe?.seconds || 0));
   setTimeout(bindCommon);
-  return `<h2>Réponses aux questionnaires</h2><section class="card">${list.map(r => `<div class="task"><span class="t"><b>${esc(r.milieuNom)}</b> · ${esc(r.nom)}<br><span class="small muted">${r.creeLe ? esc(fmtD(iso(new Date(r.creeLe.seconds * 1000)))) : ""} · ${esc(r.nb)} éducatrices</span></span>${r.lu ? "" : '<span class="pill rose">nouvelle</span>'}<button class="small" data-rep="${esc(r.id)}">Lire</button></div>`).join("") || `<p class="empty">Aucune réponse pour l'instant. Copiez le lien du questionnaire dans la fiche d'un milieu pour l'envoyer.</p>`}</section>`;
+  return `<h2>Réponses aux questionnaires</h2><section class="card">${list.map(r => `<div class="task"><span class="t"><b>${esc(r.milieuNom)}</b> · ${esc(r.nom)}<br><span class="small muted">${r.creeLe ? esc(fmtD(iso(new Date(r.creeLe.seconds * 1000)))) : ""} · ${esc(r.nb)} éducatrices</span></span>${r.essai ? '<span class="pill lilac">essai</span>' : r.lu ? "" : '<span class="pill rose">nouvelle</span>'}<button class="small" data-rep="${esc(r.id)}">Lire</button></div>`).join("") || `<p class="empty">Aucune réponse pour l'instant. Copiez le lien du questionnaire dans la fiche d'un milieu pour l'envoyer.</p>`}</section>`;
 }
 function showRep(id) {
   const r = D.reponses.find(x => x.id === id); if (!r) return;

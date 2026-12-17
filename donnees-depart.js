@@ -48,6 +48,17 @@ export const SEED = {
     { milieuId: "rayons-de-soleil", sens: "reçu", de: "Josée Charette", date: "2026-12-16", sujet: "Formation 30 janvier 2027", par: "Valérie",
       corps: "Bonjour Valérie et Virginie,\n\nJe vous écris concernant la formation que vous offrirez le 30 janvier prochain pour nos équipes. C'est moi qui entre en contact avec vous, puisque Marie-Claude est actuellement en arrêt de travail. J'aurais besoin de connaître l'horaire de la journée, à quelle heure vous souhaitez arriver à la salle et les heures de début et de fin de la formation. Nous souhaitons donner ces informations aux éducatrices sous peu.\n\nJ'attends de vos nouvelles.\n\nMerci et bonne journée!" }
   ],
+  documents: [
+    { nom: "Aide-mémoire logistique – CPE Rayons de soleil (PDF)", lien: "docs/aide-memoire-rayons-de-soleil.pdf", categorie: "À envoyer aux CPE", milieuId: "rayons-de-soleil", notes: "" },
+    { nom: "Sondage d'appréciation de la formation (Google Forms)", lien: "https://docs.google.com/forms/d/1ZdUvoDy8QqsiCwTIAiTCm-r3gtLSDo-g3r4eT3m2cQg/edit", categorie: "Pour la formation", milieuId: "", notes: "Lien de modification ; pour l'envoyer, utilisez « Envoyer » dans Google Forms" },
+    { nom: "Dossier de la formation (Google Drive)", lien: "https://drive.google.com/drive/folders/14VXn58Fwf6Urt4mydQefJOKXevZfMOrO", categorie: "Pour la formation", milieuId: "", notes: "Kit de départ, images interoception…" },
+    { nom: "Modèle – Fiche de présentation", lien: "https://claude.ai/artifact/RhdEKBUDN9wFyYQ4AnGvqP", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" },
+    { nom: "Modèle – Soumission (formation et enrichissement)", lien: "https://claude.ai/artifact/Ag9aM8o3ntCcV3dNj4v7UG", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" },
+    { nom: "Modèle – Entente de service", lien: "https://claude.ai/artifact/LTHPoBr5QBUUguqvQT7ydG", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" },
+    { nom: "Modèle – Aide-mémoire logistique", lien: "https://claude.ai/artifact/RCXwTsoA8VGBZMC7gPtiz9", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" },
+    { nom: "Modèle – Attestation de participation", lien: "https://claude.ai/artifact/NLQjWjxvs6rEbkyGxJrdCA", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" },
+    { nom: "Modèle – Facture", lien: "https://claude.ai/artifact/5tTg3gr9D9sn3vpgk4PnmJ", categorie: "Modèles", milieuId: "", notes: "S'ouvre avec le compte Claude de Valérie" }
+  ],
   idees: [
     { texte: "Offrir la formation aux écoles et aux bureaux coordonnateurs des milieux familiaux.", categorie: "Nouveaux milieux", par: "Valérie", retenue: false },
     { texte: "Mentionner la rencontre d'enrichissement (suivi virtuel après la formation) sur la fiche de présentation.", categorie: "Outils et documents", par: "Valérie", retenue: false },
